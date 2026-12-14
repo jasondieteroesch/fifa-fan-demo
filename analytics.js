@@ -39,9 +39,9 @@
     try {
       await script('https://cdn.amplitude.com/libs/analytics-browser-2.54.0-min.js.gz');
       await script('https://cdn.amplitude.com/libs/plugin-session-replay-browser-1.39.4-min.js.gz');
-      await script('https://cdn.amplitude.com/script/' + encodeURIComponent(cfg.apiKey) + '.engagement.js').catch(() => console.warn('Guides & Surveys SDK derzeit nicht verfügbar; Analytics und Replay starten separat.'));
+      await script('https://cdn.eu.amplitude.com/script/' + encodeURIComponent(cfg.apiKey) + '.engagement.js').catch(() => console.warn('Guides & Surveys SDK derzeit nicht verfügbar; Analytics und Replay starten separat.'));
       amplitude.add(sessionReplay.plugin({ sampleRate: 1 }));
-      if (window.engagement?.plugin) amplitude.add(window.engagement.plugin());
+      if (window.engagement?.plugin) amplitude.add(window.engagement.plugin({ serverZone: 'EU', locale: 'de-DE' }));
       await amplitude.init(cfg.apiKey, uid, { serverZone: 'EU', autocapture: { elementInteractions: true, pageViews: false },
         defaultTracking: false }).promise;
       ready = true;
