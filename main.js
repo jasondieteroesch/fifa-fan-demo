@@ -30,8 +30,10 @@
   async function registration(){
     variant=(await A.variant('web')).value;
     track('FIFA ID Registrierung gestartet');
+    drawRegistration();
+  }
+  function drawRegistration(){
     modal(`<div class="eyebrow">DEIN PERSÖNLICHER FAN-BEREICH</div><h2 id="dialog-title">${variant==='treatment'?'Dein Team. Ein Schritt.':'Deine FIFA ID beginnt hier.'}</h2><p>${variant==='treatment'?'Team wählen, Demo-Profil anlegen, loslegen. Ohne echte Anmeldung.':'Erstelle dein fiktives Fan-Profil und passe dein Erlebnis an.'}</p>${variant==='treatment'?'<div class="benefit">✓ Lieblingsteam bleibt gespeichert<br>✓ Deine Spiele direkt im Blick<br>✓ Einrichtung in einem Schritt</div>':''}<form id="registration" class="form-grid"><label>Lieblingsteam<select name="team">${teams.map(t=>`<option ${t===selectedTeam?'selected':''}>${t}</option>`).join('')}</select></label><label>Anzeigename<input name="name" autocomplete="off" required minlength="2" placeholder="Zum Beispiel: Fan Alex" value="Fan Alex"></label>${variant==='control'?'<div class="row"><label>Land<select name="country"><option>Deutschland</option><option>Österreich</option><option>Schweiz</option></select></label><label>Bevorzugter Wettbewerb<select name="competition"><option>Nationalteams</option><option>Frauenfußball</option></select></label></div><label>Welche Inhalte interessieren dich?<select name="interest"><option>Spiele und Ergebnisse</option><option>Nachrichten und Hintergründe</option><option>Spieltipps</option></select></label><div class="friction-message">Demo-Hürde: Zusätzliche Pflichtauswahl vor dem ersten persönlichen Inhalt.</div>':''}<label class="check"><input type="checkbox" name="consent" required>Ich verwende ausschließlich fiktive Angaben für diese Demo.</label><button class="dark-button" type="submit">Demo-Profil erstellen <span>↗</span></button><button class="secondary" type="button" data-action="help">Hilfe zur Einrichtung</button></form>`, 'registration');
-    if(variant==='control')track('Registrierung erneut geprüft',{'Hürde':'Lange Registrierung'});
   }
   function showMatch(i){
     const m=fixtures[i];track('Spiel geöffnet',{'Begegnung':m.a+' gegen '+m.b});
@@ -102,6 +104,7 @@
     modal(`<div class="success-mark">✓</div><h2 id="dialog-title">Dein Team ist dabei.</h2><p>Dein fiktives FIFA-Profil ist bereit. Nimm ${esc(selectedTeam)} jetzt mit in deine App-Erlebniswelt.</p><button class="dark-button" style="width:100%" data-action="handoff">In der App weitermachen <span>↗</span></button><button class="secondary" style="width:100%;margin-top:10px" data-action="feedback">Dein Erlebnis bewerten</button>`,'registered');
   });
   dialog.addEventListener('close',()=>{if(!done&&['registration','onboarding'].includes(screen)){track(isApp?'App Einrichtung abgebrochen':'Registrierung abgebrochen',{'Letzter Schritt':screen==='registration'?'FIFA ID Registrierung gestartet':String(onboardingStep+1)});}});
-  window.FIFA_DEMO={getState:()=>({surface:isApp?'app':'web',variant,team:selectedTeam,registered:!!localStorage.getItem('fifa-registered'),activated:!!localStorage.getItem('fifa-activated'),user_id:A.userId()})};
+  document.addEventListener('change',e=>{if(e.target.closest('#registration')&&['country','competition','interest'].includes(e.target.name))track('Registrierung erneut geprüft',{'Hürde':'Zusätzliche Pflichtauswahl'});});
+  window.FIFA_DEMO={applyWebVariant:(value)=>{if(isApp||sessionStorage.getItem('fifa-preview-variant')||!['control','treatment'].includes(value))return;document.documentElement.dataset.fifaVariant=value;if(variant!==value){variant=value;if(screen==='registration'&&dialog.open)drawRegistration();}},getState:()=>({surface:isApp?'app':'web',variant,team:selectedTeam,registered:!!localStorage.getItem('fifa-registered'),activated:!!localStorage.getItem('fifa-activated'),user_id:A.userId()})};
   if(isApp){renderApp();track('App geöffnet');}else{renderWeb();track('Spielplan angesehen');}
 })();
