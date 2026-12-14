@@ -1,10 +1,11 @@
 (() => {
   'use strict';
   const isApp = /\/app\/?(?:index\.html)?$/.test(location.pathname);
-  const base = isApp ? '../' : './';
+  const variantDestination = /\/registrierung\/?(?:index\.html)?$/.test(location.pathname);
+  const base = isApp || variantDestination ? '../' : './';
   const root = document.getElementById('root'), dialog = document.getElementById('journey');
   const A = window.FifaAnalytics;
-  let variant = 'control', selectedTeam = localStorage.getItem('fifa-team') || 'Deutschland', screen = '', done = false, onboardingStep = 0;
+  let variant = document.documentElement.dataset.fifaVariant || 'control', selectedTeam = localStorage.getItem('fifa-team') || 'Deutschland', screen = '', done = false, onboardingStep = 0;
   const esc = (v) => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const teams = ['Deutschland','Brasilien','Frankreich','Spanien'];
   const codes = {Deutschland:'DE',Brasilien:'BR',Frankreich:'FR',Spanien:'ES'};
@@ -107,4 +108,5 @@
   document.addEventListener('change',e=>{if(e.target.closest('#registration')&&['country','competition','interest'].includes(e.target.name))track('Registrierung erneut geprüft',{'Hürde':'Zusätzliche Pflichtauswahl'});});
   window.FIFA_DEMO={applyWebVariant:(value)=>{if(isApp||sessionStorage.getItem('fifa-preview-variant')||!['control','treatment'].includes(value))return;document.documentElement.dataset.fifaVariant=value;if(variant!==value){variant=value;if(screen==='registration'&&dialog.open)drawRegistration();}},getState:()=>({surface:isApp?'app':'web',variant,team:selectedTeam,registered:!!localStorage.getItem('fifa-registered'),activated:!!localStorage.getItem('fifa-activated'),user_id:A.userId()})};
   if(isApp){renderApp();track('App geöffnet');}else{renderWeb();track('Spielplan angesehen');}
+  if(variantDestination)registration();
 })();
