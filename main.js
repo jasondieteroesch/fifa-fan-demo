@@ -59,13 +59,13 @@
     localStorage.setItem('fifa-last-centre',new Date().toISOString());
     modal(`<div class="eyebrow">DEIN MATCH CENTRE</div><h2 id="dialog-title">Mittendrin. Auch von hier.</h2><div class="scoreboard"><div class="tag" style="color:#bdd4f2">FIKTIVES DEMOSPIEL · 67. MINUTE</div><div class="big-score">2 : 1</div><p>Deutschland &nbsp; gegen &nbsp; Brasilien</p></div><div class="stats-row"><b>54 %</b><span>Ballbesitz</span><b>46 %</b></div><div class="stats-row"><b>12</b><span>Torschüsse</span><b>8</b></div><div class="stats-row"><b>5</b><span>Ecken</span><b>3</b></div><p style="margin-top:20px">Dein Team ist eingerichtet. Beim nächsten Besuch findest du deine Spiele direkt hier.</p><button class="dark-button" style="width:100%" data-action="feedback">Dein Erlebnis bewerten <span>↗</span></button>`, 'centre');
   }
-  function native(kind){
+  async function native(kind){
     const field=(isApp?'app':'web')+(kind==='guide'?'Guide':'Survey');
     const id=FIFA_CONFIG.native[field];
     track(kind==='guide'?'Einrichtungshilfe angefragt':'Erlebnisbewertung angefragt');
-    if(id && window.engagement){
-      // Targeting uses the business request event. Native delivery and completion are verified separately.
-      dialog.close();toast(kind==='guide'?'Die Einrichtungshilfe wird angefordert.':'Die Umfrage wird angefordert.');
+    await window.FIFA_SDK_READY;
+    if(id && window.engagement?.gs){
+      done=true;dialog.close();window.engagement.gs.show(id);
     } else toast(kind==='guide'?'Die native Einrichtungshilfe ist noch nicht veröffentlicht.':'Die native Umfrage ist noch nicht veröffentlicht.');
   }
   function handoff(){
